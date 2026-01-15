@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: actprep
+      POSTGRES_PASSWORD: actprep
+      POSTGRES_DB: actprep
+    ports:
+      - "5432:5432"
+    volumes:
+      - actprep_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://actprep:actprep@db:5432/actprep
+      JWT_SECRET: "change-me-in-prod"
+      CORS_ORIGINS: "http://localhost:3000"
+      SEED_ON_STARTUP: "true"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_BASE: "http://localhost:8000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  actprep_pgdata:
